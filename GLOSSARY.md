@@ -1,7 +1,41 @@
 # PubBug
 
+<<<<<<< HEAD
 **Mission reading** is a leased reviewer’s submission after a blind commitment. A discrepancy goes through preflight. An omitted lens defaults to Math / Tables. Invalid evidence must be rejected before the lease changes.
 
 **Paper matching** associates a paper with findings through the identifiers of primary or companion works. Each finding slug appears once. Several findings can concern the same paper.
 
 **Triage preset** is a named filter shared by the directory and explorer. The cited preset requires at least 100 citations. An explicit triage count, including zero, takes precedence over the primary work’s count.
+=======
+PubBug helps readers check specific claims in research and share evidence.
+
+## Language
+
+**Paper**:
+A research work. Its record collects all related **cases** and the paper discussion.
+
+**Case**:
+A public question about a specific result, with its source, location and evidence. One **paper** can have several cases with different outcomes.
+_Avoid_: Bug, confirmed error
+
+**Check**:
+An attempt to answer a **case** or examine a paper. A private check creates no public record.
+
+**Finding**:
+An observation from a **check**. It may still have a benign explanation.
+
+**Reproduction**:
+A report that a contributor obtained the same result for a particular **case**.
+
+**Challenge**:
+Evidence against a particular **case**, such as an alternative calculation or explanation.
+
+**Paper discussion**:
+Comments and replies about a **paper**. Only assessments tied to a specific **case** count toward its status.
+>>>>>>> origin/main
+
+**Mission reading** is a leased reviewer’s submission after a blind commitment. An omitted lens defaults to Math / Tables for discrepancies. Invalid evidence must be rejected before the lease changes.
+
+**Paper matching** associates a paper with cases through identifiers of primary or companion works. Each case slug appears once.
+
+**Triage preset** is a named filter in the case directory. The cited preset requires at least 100 citations. An explicit triage count, including zero, takes precedence over the primary work’s count.

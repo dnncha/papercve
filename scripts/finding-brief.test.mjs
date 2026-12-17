@@ -428,8 +428,7 @@ test("classifyCorrectionScope distinguishes addressed findings, separate-issue n
   );
 });
 
-test("directory and explorer share preset thresholds and triage precedence", () => {
-  const { triageSummary } = require("../src/lib/domain/finding-brief.ts");
+test("the cited preset and finding brief agree on primary work fallback and explicit zero", () => {
   const base = unifiedCases(null).find((c) => c.triage);
   for (const [citations, assessed, expected] of [[99, undefined, false], [100, undefined, true], [100, 0, false], [0, 100, true]]) {
     const finding = {
@@ -440,11 +439,8 @@ test("directory and explorer share preset thresholds and triage precedence", () 
         downstreamImpact: { ...base.triage.downstreamImpact, totalCitations: assessed },
       },
     };
-    const row = triageSummary(finding);
-    assert.equal(matchesTriagePreset(row, "cited"), expected);
-    for (const { id } of TRIAGE_PRESETS) {
-      assert.equal(matchesTriagePreset(finding, id), matchesTriagePreset(row, id));
-    }
+    assert.equal(matchesTriagePreset(finding, "cited"), expected);
+    assert.equal(buildFindingBrief(finding).study.citations, assessed ?? citations);
   }
 });
 

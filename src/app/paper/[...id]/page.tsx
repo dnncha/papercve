@@ -24,6 +24,7 @@ import {
   IMPACT_OUTCOME_META,
   PRIORITY_META,
   SEVERITY_META,
+  caseCitations,
   classifyCorrectionScope,
   compareCasesByImpact,
   partitionPaperFindings,
@@ -365,7 +366,7 @@ export default async function Page({ params }: Props) {
       (max, c) =>
         Math.max(
           max,
-          c.triage?.downstreamImpact.totalCitations ?? c.works[0]?.citations ?? 0,
+          caseCitations(c) ?? 0,
         ),
       0,
     );
@@ -401,7 +402,7 @@ export default async function Page({ params }: Props) {
           }),
           breadcrumbJsonLd([
             { name: "PubBug", path: "/" },
-            { name: "Findings", path: "/#findings" },
+            { name: "Cases", path: "/cases" },
             { name: truncateText(title, 60), path: canonicalPath },
           ]),
         ]}
@@ -411,7 +412,7 @@ export default async function Page({ params }: Props) {
           {journal && (
             <a
               className="pill"
-              href={"/?journal=" + encodeURIComponent(journal) + "#findings"}
+              href={"/cases?journal=" + encodeURIComponent(journal) + "#findings"}
             >
               {journal}
             </a>
@@ -481,7 +482,7 @@ export default async function Page({ params }: Props) {
         <div className="stats-mini">
           <div>
             <strong>{casesForPaper.length}</strong>
-            <span>Recorded finding{casesForPaper.length === 1 ? "" : "s"}</span>
+            <span>Public case{casesForPaper.length === 1 ? "" : "s"}</span>
           </div>
           <div>
             <strong>{headlineCases.length}</strong>

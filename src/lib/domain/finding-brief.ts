@@ -187,43 +187,33 @@ export const TRIAGE_PRESETS: readonly {
   },
 ];
 
-type TriageCase = Pick<
+export function caseCitations(c: Pick<UnifiedCase, "triage" | "works">) {
+  return c.triage?.downstreamImpact.totalCitations ?? c.works[0]?.citations ?? null;
+}
+
+export type TriagePresetInput = Pick<
   UnifiedCase,
   "triage" | "works" | "evidenceBlocks" | "status" | "reproductions" | "challenges"
 >;
 
-export function triageSummary(c: TriageCase) {
-  return {
-    priorityTier: c.triage?.priorityTier,
-    structuralSeverity: c.triage?.structuralSeverity,
-    totalCitations: c.triage?.downstreamImpact.totalCitations ?? c.works[0]?.citations ?? 0,
-    evidenceKinds: c.evidenceBlocks.map((block) => block.kind),
-    status: c.status,
-    reproductions: c.reproductions,
-    challenges: c.challenges,
-  };
-}
-
-export type TriageSummary = ReturnType<typeof triageSummary>;
-
 export function matchesTriagePreset(
-  input: TriageCase | TriageSummary,
+  c: TriagePresetInput,
   preset: TriagePresetId,
 ): boolean {
-  if (preset === "all") return true;
-  const c = "evidenceBlocks" in input ? triageSummary(input) : input;
   switch (preset) {
+    case "all":
+      return true;
     case "headline":
       return (
-        c.structuralSeverity === "headline-reversing" ||
-        c.structuralSeverity === "synthetic-artifact"
+        c.triage?.structuralSeverity === "headline-reversing" ||
+        c.triage?.structuralSeverity === "synthetic-artifact"
       );
     case "p0":
-      return c.priorityTier === "P0";
+      return c.triage?.priorityTier === "P0";
     case "cited":
-      return c.totalCitations >= 100;
+      return (caseCitations(c) ?? 0) >= 100;
     case "figures":
-      return c.evidenceKinds.includes("figure_image");
+      return c.evidenceBlocks.some((b) => b.kind === "figure_image");
     case "needs-check":
       return c.status === "open" && c.reproductions === 0 && c.challenges === 0;
     default:
@@ -246,10 +236,8 @@ export function compareCasesByImpact(a: UnifiedCase, b: UnifiedCase): number {
     : UNRANKED;
   if (severityA !== severityB) return severityA - severityB;
 
-  const citationsA =
-    a.triage?.downstreamImpact.totalCitations ?? a.works[0]?.citations ?? 0;
-  const citationsB =
-    b.triage?.downstreamImpact.totalCitations ?? b.works[0]?.citations ?? 0;
+  const citationsA = caseCitations(a) ?? 0;
+  const citationsB = caseCitations(b) ?? 0;
   if (citationsA !== citationsB) return citationsB - citationsA;
 
   return b.year - a.year;
@@ -627,8 +615,7 @@ export function buildFindingBrief(c: UnifiedCase): FindingBrief {
       paperTitle: c.paperTitle,
       journal: c.journal,
       year: c.year,
-      citations:
-        triage?.downstreamImpact.totalCitations ?? c.works[0]?.citations ?? null,
+      citations: caseCitations(c),
       citationsPerYear: triage?.downstreamImpact.citationsPerYear ?? null,
       domainRiskLabel: triage
         ? DOMAIN_RISK_LABELS[triage.downstreamImpact.domainRisk]
