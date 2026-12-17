@@ -454,7 +454,7 @@ test("paper aliases preserve distinct findings and exact DOI punctuation", () =>
   const doi = "10.1016/s1473-3099(20)30831-8";
   const xia = casesByDoi("https://doi.org/" + doi.toUpperCase(), null);
   assert.deepEqual(xia.map((c) => c.slug).sort(), [
-    "xia-2021-bbibp-placebo-counts",
+    "PB-007",
     "xia-2021-bbibp-schedule-safety",
   ]);
   const linked = { slug: "linked", works: [{ doi: "10.1234/a.b", pmid: "123456", pmcid: "PMC98765" }] };
