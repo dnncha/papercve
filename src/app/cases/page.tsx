@@ -1,4 +1,3 @@
-import { triageSummary } from "@/lib/domain/finding-brief";
 import { Plus } from "lucide-react";
 import { Explorer } from "@/components/Explorer";
 import { JsonLd } from "@/components/JsonLd";
@@ -30,26 +29,6 @@ export const metadata = buildMetadata({
 export default async function Page() {
   const data = await community().catch(() => null);
   const cases = unifiedCases(data);
-<<<<<<< HEAD
-  const rows = cases.map((c) => ({
-    slug: c.slug,
-    caseId: c.caseId,
-    pbId: c.pbId,
-    canonicalPath: c.canonicalPath,
-    title: c.title,
-    paperTitle: c.paperTitle,
-    doi: c.doi,
-    journal: c.journal,
-    year: c.year,
-    location: c.location,
-    ...triageSummary(c),
-    epistemicClass: c.epistemicClass,
-    hasProof: Boolean(c.proof),
-    impact: c.impact,
-  }));
-
-=======
->>>>>>> origin/main
   return (
     <div className="narrow-wide">
       <JsonLd
