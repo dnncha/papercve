@@ -8,7 +8,7 @@ import {
   type CaseImpactSummary,
   type ImpactTier,
 } from "./impact";
-import { methods, normalizeIdentifier, type Proof } from "./proof";
+import { methods, type Proof } from "./proof";
 import { items } from "./registry";
 
 export type CaseStatus =
@@ -824,14 +824,10 @@ export function casesByDoi(
   raw: string,
   data?: CommunitySnapshot | null,
 ): UnifiedCase[] {
-  const match = paperMatcher(raw);
-  return unifiedCases(data).filter(match);
-}
-
-export function paperMatcher(raw: string) {
-  const trimmed = raw.trim();
   return matchPaperCases(unifiedCases(data), raw);
 }
+
+export { paperMatcher } from "./domain/paper-id";
 
 export function toInvestigationPacket(c: UnifiedCase) {
   return {
