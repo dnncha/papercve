@@ -1,3 +1,4 @@
+import { triageSummary } from "@/lib/domain/finding-brief";
 import { Plus } from "lucide-react";
 import { CasesDirectory } from "@/components/CasesDirectory";
 import { JsonLd } from "@/components/JsonLd";
@@ -40,16 +41,9 @@ export default async function Page() {
     journal: c.journal,
     year: c.year,
     location: c.location,
-    status: c.status,
+    ...triageSummary(c),
     epistemicClass: c.epistemicClass,
     hasProof: Boolean(c.proof),
-    priorityTier: c.triage?.priorityTier,
-    structuralSeverity: c.triage?.structuralSeverity,
-    totalCitations:
-      c.triage?.downstreamImpact.totalCitations ?? c.works[0]?.citations ?? 0,
-    evidenceKinds: c.evidenceBlocks.map((b) => b.kind),
-    reproductions: c.reproductions,
-    challenges: c.challenges,
     impact: c.impact,
   }));
 

@@ -427,3 +427,41 @@ test("classifyCorrectionScope distinguishes addressed findings, separate-issue n
     "unverified-update",
   );
 });
+
+test("directory and explorer share preset thresholds and triage precedence", () => {
+  const { triageSummary } = require("../src/lib/domain/finding-brief.ts");
+  const base = unifiedCases(null).find((c) => c.triage);
+  for (const [citations, assessed, expected] of [[99, undefined, false], [100, undefined, true], [100, 0, false], [0, 100, true]]) {
+    const finding = {
+      ...base,
+      works: [{ ...base.works[0], citations }],
+      triage: assessed === undefined ? undefined : {
+        ...base.triage,
+        downstreamImpact: { ...base.triage.downstreamImpact, totalCitations: assessed },
+      },
+    };
+    const row = triageSummary(finding);
+    assert.equal(matchesTriagePreset(row, "cited"), expected);
+    for (const { id } of TRIAGE_PRESETS) {
+      assert.equal(matchesTriagePreset(finding, id), matchesTriagePreset(row, id));
+    }
+  }
+});
+
+test("paper aliases preserve distinct findings and exact DOI punctuation", () => {
+  const { matchPaperCases } = require("../src/lib/domain/paper-id.ts");
+  const { casesByDoi } = require("../src/lib/ledger.ts");
+  const doi = "10.1016/s1473-3099(20)30831-8";
+  const xia = casesByDoi("https://doi.org/" + doi.toUpperCase(), null);
+  assert.deepEqual(xia.map((c) => c.slug).sort(), [
+    "xia-2021-bbibp-placebo-counts",
+    "xia-2021-bbibp-schedule-safety",
+  ]);
+  const linked = { slug: "linked", works: [{ doi: "10.1234/a.b", pmid: "123456", pmcid: "PMC98765" }] };
+  const rows = [linked, linked, ...xia];
+  for (const id of ["PMID:123456", "pmc98765", "10.1234/a.b", "pmid-123456"]) {
+    assert.deepEqual(matchPaperCases(rows, id), [linked]);
+  }
+  assert.deepEqual(matchPaperCases(rows, "10.1234/a-b"), []);
+  assert.deepEqual(matchPaperCases(rows, doi, { pmid: "123456" }), [linked, ...xia]);
+});

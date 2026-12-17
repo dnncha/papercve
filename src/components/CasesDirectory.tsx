@@ -16,18 +16,15 @@ import {
   STATUS_LABELS,
   type CaseStatus,
   type EpistemicClass,
-  type EvidenceBlockKind,
-  type PriorityTier,
-  type StructuralSeverity,
 } from "@/lib/ledger";
 import {
   TRIAGE_PRESETS,
   matchesTriagePreset,
   type TriagePresetId,
-  type TriagePresetInput,
+  type TriageSummary,
 } from "@/lib/domain/finding-brief";
 
-export interface CaseRowSummary {
+export interface CaseRowSummary extends TriageSummary {
   slug: string;
   caseId: string;
   pbId?: string | undefined;
@@ -38,52 +35,12 @@ export interface CaseRowSummary {
   journal: string;
   year: number;
   location: string;
-  status: CaseStatus;
   epistemicClass: EpistemicClass;
   hasProof: boolean;
-  priorityTier?: PriorityTier | undefined;
-  structuralSeverity?: StructuralSeverity | undefined;
-  totalCitations: number;
-  evidenceKinds: EvidenceBlockKind[];
-  reproductions: number;
-  challenges: number;
   impact: CaseImpactSummary;
 }
 
 type DirectorySort = "impact" | "citations" | "velocity" | "newest" | "year";
-
-function rowToPresetInput(c: CaseRowSummary): TriagePresetInput {
-  const triage =
-    c.priorityTier && c.structuralSeverity
-      ? {
-          priorityTier: c.priorityTier,
-          structuralSeverity: c.structuralSeverity,
-          downstreamImpact: {
-            domainRisk: c.impact.domainRisk,
-            guidelineOrTrialRefs: c.impact.guidelineOrTrialRefs,
-            metaAnalysisCitations: 0,
-            totalCitations: c.totalCitations,
-            citationsPerYear: c.impact.citationsPerYear,
-          },
-          xEligible: false,
-          rationale: "",
-        }
-      : undefined;
-  return {
-    triage,
-    evidenceBlocks: c.evidenceKinds.map((kind) => ({ kind })),
-    status: c.status,
-    reproductions: c.reproductions,
-    challenges: c.challenges,
-  };
-}
-
-function matchesRowPreset(c: CaseRowSummary, preset: TriagePresetId): boolean {
-  if (preset === "cited") {
-    return c.totalCitations >= 100;
-  }
-  return matchesTriagePreset(rowToPresetInput(c), preset);
-}
 
 const SHORT_STATUS: Record<CaseStatus, string> = {
   open: "Needs check",
@@ -151,7 +108,7 @@ export function CasesDirectory({ cases }: { cases: CaseRowSummary[] }) {
     const q = query.trim().toLowerCase();
     const list = cases.filter((c) => {
       if (cls !== "all" && c.epistemicClass !== cls) return false;
-      if (!matchesRowPreset(c, preset)) return false;
+      if (!matchesTriagePreset(c, preset)) return false;
       if (!matchesImpactFilter(c.impact, impact)) return false;
       if (status !== "all" && c.status !== status) return false;
       if (journal && c.journal !== journal) return false;

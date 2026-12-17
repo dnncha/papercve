@@ -1,3 +1,4 @@
+import { matchPaperCases } from "@/lib/domain/paper-id";
 import { ReaderVote } from "@/components/ReaderVote";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -84,43 +85,6 @@ function isPlausibleIdentifier(id: string) {
   );
 }
 
-function matchPaperCases(
-  allCases: readonly UnifiedCase[],
-  canonicalDoi: string,
-  identifier: string,
-  pmid?: string,
-  pmcid?: string,
-): UnifiedCase[] {
-  const norm = normalizeIdentifier(canonicalDoi).toLowerCase();
-  const inputNorm = normalizeIdentifier(identifier).toLowerCase();
-  const pmcLower = pmcid?.toLowerCase();
-  const seen = new Set<string>();
-  const out: UnifiedCase[] = [];
-  for (const c of allCases) {
-    if (seen.has(c.slug)) continue;
-    const cNorm = normalizeIdentifier(c.doi).toLowerCase();
-    const hit =
-      cNorm === norm ||
-      cNorm === inputNorm ||
-      (Boolean(pmid) && c.pmid === pmid) ||
-      (Boolean(pmcLower) && c.pmcid?.toLowerCase() === pmcLower) ||
-      c.works.some((w) => {
-        const wNorm = normalizeIdentifier(w.doi).toLowerCase();
-        return (
-          wNorm === norm ||
-          wNorm === inputNorm ||
-          (Boolean(pmid) && w.pmid === pmid) ||
-          (Boolean(pmcLower) && w.pmcid?.toLowerCase() === pmcLower)
-        );
-      });
-    if (hit) {
-      seen.add(c.slug);
-      out.push(c);
-    }
-  }
-  return out.toSorted(compareCasesByImpact);
-}
-
 function priorityPillClass(tier: PriorityTier): string {
   if (tier === "P0") return "pill pill-p0";
   if (tier === "P1") return "pill pill-p1";
@@ -160,13 +124,7 @@ export async function generateMetadata({ params }: Props) {
   const canonicalDoi = meta?.doi || identifier;
   const norm = normalizeIdentifier(canonicalDoi).toLowerCase();
   const inputNorm = normalizeIdentifier(identifier).toLowerCase();
-  const casesForPaper = matchPaperCases(
-    unifiedCases(data),
-    canonicalDoi,
-    identifier,
-    meta?.pmid,
-    meta?.pmcid,
-  );
+  const casesForPaper = matchPaperCases(unifiedCases(data), identifier, meta).toSorted(compareCasesByImpact);
   const commentCount = (data?.comments || []).filter((e) =>
     [norm, inputNorm].includes(normalizeIdentifier(e.comment.doi).toLowerCase()),
   ).length;
@@ -327,13 +285,7 @@ export default async function Page({ params }: Props) {
   const inputNorm = normalizeIdentifier(identifier).toLowerCase();
 
   const allCases = unifiedCases(data);
-  const casesForPaper = matchPaperCases(
-    allCases,
-    canonicalDoi,
-    identifier,
-    meta?.pmid,
-    meta?.pmcid,
-  );
+  const casesForPaper = matchPaperCases(allCases, identifier, meta).toSorted(compareCasesByImpact);
   const { headline: headlineCases, diagnostic: diagnosticCases } =
     partitionPaperFindings(casesForPaper);
 

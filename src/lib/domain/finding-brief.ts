@@ -187,29 +187,43 @@ export const TRIAGE_PRESETS: readonly {
   },
 ];
 
-export type TriagePresetInput = Pick<
+type TriageCase = Pick<
   UnifiedCase,
-  "triage" | "evidenceBlocks" | "status" | "reproductions" | "challenges"
+  "triage" | "works" | "evidenceBlocks" | "status" | "reproductions" | "challenges"
 >;
 
+export function triageSummary(c: TriageCase) {
+  return {
+    priorityTier: c.triage?.priorityTier,
+    structuralSeverity: c.triage?.structuralSeverity,
+    totalCitations: c.triage?.downstreamImpact.totalCitations ?? c.works[0]?.citations ?? 0,
+    evidenceKinds: c.evidenceBlocks.map((block) => block.kind),
+    status: c.status,
+    reproductions: c.reproductions,
+    challenges: c.challenges,
+  };
+}
+
+export type TriageSummary = ReturnType<typeof triageSummary>;
+
 export function matchesTriagePreset(
-  c: TriagePresetInput,
+  input: TriageCase | TriageSummary,
   preset: TriagePresetId,
 ): boolean {
+  if (preset === "all") return true;
+  const c = "evidenceBlocks" in input ? triageSummary(input) : input;
   switch (preset) {
-    case "all":
-      return true;
     case "headline":
       return (
-        c.triage?.structuralSeverity === "headline-reversing" ||
-        c.triage?.structuralSeverity === "synthetic-artifact"
+        c.structuralSeverity === "headline-reversing" ||
+        c.structuralSeverity === "synthetic-artifact"
       );
     case "p0":
-      return c.triage?.priorityTier === "P0";
+      return c.priorityTier === "P0";
     case "cited":
-      return (c.triage?.downstreamImpact.totalCitations ?? 0) >= 100;
+      return c.totalCitations >= 100;
     case "figures":
-      return c.evidenceBlocks.some((b) => b.kind === "figure_image");
+      return c.evidenceKinds.includes("figure_image");
     case "needs-check":
       return c.status === "open" && c.reproductions === 0 && c.challenges === 0;
     default:

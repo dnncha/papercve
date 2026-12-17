@@ -143,3 +143,38 @@ export function paperRecordJsonPath(id: CanonicalPaperId): string {
 export function paperAgentBriefPath(id: CanonicalPaperId): string {
   return `/paper/${id}/agent.txt`;
 }
+
+export function matchPaperCases<T extends PaperIdentifierCarrier & {
+  slug: string;
+  works: readonly PaperIdentifierCarrier[];
+}>(
+  cases: readonly T[],
+  query: string,
+  resolved?: PaperIdentifierCarrier | null,
+): T[] {
+  const keys = new Set<string>();
+  const aliases = new Set<CanonicalPaperId>();
+  for (const raw of [query, resolved?.doi]) {
+    if (!raw?.trim()) continue;
+    const key = normalizeIdentifier(raw).toLowerCase();
+    keys.add(key);
+    if (!key.startsWith("10.") && !key.includes("%")) {
+      const alias = toPaperSlugId(key);
+      if (alias) aliases.add(alias);
+    }
+  }
+  for (const alias of paperIdsForWork({ pmid: resolved?.pmid, pmcid: resolved?.pmcid })) {
+    aliases.add(alias);
+  }
+  function matches(work: PaperIdentifierCarrier) {
+    if (work.doi && keys.has(normalizeIdentifier(work.doi).toLowerCase())) return true;
+    return aliases.size > 0 && paperIdsForWork(work).some((id) => aliases.has(id));
+  }
+  const seen = new Set<string>();
+  return cases.filter((finding) => {
+    if (seen.has(finding.slug)) return false;
+    if (!matches(finding) && !finding.works.some(matches)) return false;
+    seen.add(finding.slug);
+    return true;
+  });
+}
