@@ -168,6 +168,28 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  formal:
+    name: Formal TLA+ Model Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: tlaplus-cache
+        with:
+          path: ~/.local/share/tlaplus/1.7.4
+          key: tlaplus-1.7.4
+      - name: Download and verify tla2tools.jar
+        if: steps.tlaplus-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.local/share/tlaplus/1.7.4"
+          curl -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$HOME/.local/share/tlaplus/1.7.4/tla2tools.jar"
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.local/share/tlaplus/1.7.4/tla2tools.jar" | sha256sum -c -
+      - name: Run TLC model checker
+        run: bash formal/run-tlc.sh
+
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
@@ -184,7 +206,7 @@ jobs:
   status:
     name: All Checks Passed
     if: always()
-    needs: [validate, build, e2e, dependency-review]
+    needs: [validate, build, e2e, formal, dependency-review]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -193,13 +215,16 @@ jobs:
           VALIDATE_RESULT: ${{ needs.validate.result }}
           BUILD_RESULT: ${{ needs.build.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
+          FORMAL_RESULT: ${{ needs.formal.result }}
           DEP_REVIEW_RESULT: ${{ needs.dependency-review.result }}
         run: |
           echo "validate: $VALIDATE_RESULT"
           echo "build: $BUILD_RESULT"
           echo "e2e: $E2E_RESULT"
+          echo "formal: $FORMAL_RESULT"
           echo "dependency-review: $DEP_REVIEW_RESULT"
           [ "$VALIDATE_RESULT" = "success" ]
           [ "$BUILD_RESULT" = "success" ]
           [ "$E2E_RESULT" = "success" ]
+          [ "$FORMAL_RESULT" = "success" ]
           [ "$DEP_REVIEW_RESULT" = "success" ] || [ "$DEP_REVIEW_RESULT" = "skipped" ]
