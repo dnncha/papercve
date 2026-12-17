@@ -169,13 +169,16 @@ jobs:
           if-no-files-found: ignore
 
   formal:
-    name: Formal TLA+ Model Check
+    name: Formal Verification (TLA+ & Z3)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: tlaplus-cache
         with:
@@ -187,8 +190,13 @@ jobs:
           mkdir -p "$HOME/.local/share/tlaplus/1.7.4"
           curl -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$HOME/.local/share/tlaplus/1.7.4/tla2tools.jar"
           echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.local/share/tlaplus/1.7.4/tla2tools.jar" | sha256sum -c -
-      - name: Run TLC model checker
-        run: bash formal/run-tlc.sh
+      - name: Install Z3 solver
+        run: |
+          command -v z3 >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends z3)
+      - name: Run TLA+ TLC and Z3 formal verification
+        run: |
+          bash formal/run-tlc.sh
+          node scripts/formal-verify.mjs --prove-guards
 
   dependency-review:
     name: Dependency Review
@@ -205,7 +213,7 @@ jobs:
 
   status:
     name: All Checks Passed
-    if: always()
+    if: ${{ always() && !cancelled() }}
     needs: [validate, build, e2e, formal, dependency-review]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
