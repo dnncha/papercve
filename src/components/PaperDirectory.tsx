@@ -55,7 +55,7 @@ export function PaperDirectory({ following, findings, rows, initial, live }: { f
       <div hidden={audit}>
       <section className={styles.finder}>
         <h1>Does the science hold up?</h1>
-        <p>Find a paper and see what readers have checked.</p>
+        <p>Find a paper or paste a claim to check the numbers.</p>
         <form role="search" onSubmit={event => {
           event.preventDefault();
           if (isReport) {review(query);return;}
@@ -70,7 +70,7 @@ export function PaperDirectory({ following, findings, rows, initial, live }: { f
         </form>
         <div className={styles.paths}>
           <a href="/validate?mode=pdf"><FileText size={16}/>Check a PDF</a>
-          <button type="button" onClick={()=>review(query || draft || "")}><Quote size={16}/>{draft !== null && !query ? "Resume review" : "Audit the audit"}</button>
+          <button type="button" onClick={()=>review(query || draft || "")}><Quote size={16}/>{draft !== null && !query ? "Resume review" : "Check a claim"}</button>
           {!browse && !query && <button type="button" onClick={()=>{reset();setBrowse(true);}}>All papers <ChevronRight size={14}/></button>}
         </div>
       </section>
@@ -79,7 +79,7 @@ export function PaperDirectory({ following, findings, rows, initial, live }: { f
         <div>
           <a className={styles.kicker} href="/investigations">Investigations <ChevronRight size={14}/></a>
           <h2><a href="/investigations/blacklight">Can a random number generator reproduce published data?</a></h2>
-          <p>We tested three of Blacklight’s claims. Two formulas matched every value we checked. The third missed 11.</p>
+          <p>We tried Blacklight’s formulas on three studies. Two matched every value we checked. In the third, 11 readings differed.</p>
           <a className={styles.read} href="/investigations/blacklight#results">See where the numbers differ →</a>
         </div>
         <aside>

@@ -7,13 +7,13 @@ import { buildMetadata } from "@/lib/seo";
 import { Invite } from "@/components/Invite";
 
 const title = "Can a random number generator reproduce published data?";
-export const metadata=buildMetadata({title,ogImage:"/api/og/blacklight",description:"Two replays matched every value. A third had eleven exceptions. Inspect the sources, methods and shifted controls.",path:"/investigations/blacklight"});
+export const metadata=buildMetadata({title,ogImage:"/api/og/blacklight",description:"We tested Blacklight’s formulas on three studies. Two matched every value we checked. See the 11 exceptions in the third.",path:"/investigations/blacklight"});
 export default function Report(){
   return <article className={styles.page}>
     <a href="/investigations">Investigations</a> · 18 December 2026
     <h1>{title}</h1>
     <p className="page-lead">A spreadsheet from a study of rice straw lists three readings at each point. Subtract the first reading from the second. On four different days, almost the same sequence of differences appears.</p>
-    <p>Blacklight found a way to recreate those differences with a random number generator. We tried its formula on the original spreadsheet and checked two other studies. The numbers tell us how closely the formulas fit. They can’t tell us why.</p>
+    <p>Blacklight found a way to recreate those differences with a random number generator. We tried its formula on the original spreadsheet and checked two other studies. Two formulas matched every value we checked. The third missed 11. The matches alone can’t explain how the numbers got into the papers.</p>
     <div id="results" className={styles.index}>{checks.map(c=><a key={c.id} href={"#"+c.id}>{c.name}<span>{c.result} →</span></a>)}</div>
     <details><summary>How we chose and checked the three papers</summary>
     <p>On 10 December <a href={base}>Blacklight reported patterns in 500 papers</a>. On 16 December <a href="https://dynamicecology.wordpress.com/2026/12/16/holy-sht-searching-for-one-kind-of-scientific-fraud-at-scale/">Jeremy Fox described a separate check</a>. We published our <a href={protocol}>selection rule</a> on 18 December before calculating anything. We took the first, middle and last entries in <a href={base+"data/seeded_in_paper.csv"}>the list</a> and kept all three.</p>

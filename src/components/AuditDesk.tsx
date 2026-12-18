@@ -69,10 +69,10 @@ export function AuditDesk({initial,items,close}:{initial:string;items:Finding[];
     return <label key={q}>{q}<textarea rows={2} placeholder={i===0?"Include the source and your calculation.":undefined} value={notes[key(claim,i)] || ""} onChange={e=>{mark(false);write({...notes,[key(claim,i)]:e.target.value});}}/></label>;
   }
   const linkOnly = /^https?:\/\/\S+$/.test(text.trim()) && !papers.length;
-  return <section className={s.desk} aria-label="Audit the audit">
+  return <section className={s.desk} aria-label="Claim review">
     <button className={s.back} onClick={()=>close(dirty)}>← Back to papers</button>
     <h1>Check a claim</h1>
-    <label>Post, GitHub link or audit text<textarea id="audit-input" rows={3} placeholder="Paste a claim, an X post or a link to a GitHub repository." maxLength={100000} disabled={busy} value={text} onChange={e=>change(e.target.value)}/></label>
+    <label>Claim, X post or GitHub link<textarea id="audit-input" rows={3} placeholder="Paste text from an audit or a link to a public post or repository." maxLength={100000} disabled={busy} value={text} onChange={e=>change(e.target.value)}/></label>
     {earlier.length>0 && <details><summary>Notes on earlier wording</summary><p>These notes still appear in the download.</p><pre className={s.prompt}>{earlier.join("\n\n")}</pre></details>}
     {!claim && <button className={s.back} onClick={()=>change("3 of 8 (75%) responded. The study found a benefit.")}>Try an example</button>}
     {remote && <><p>PubBug will fetch the {remote.kind==="post"?"public post from X":"public README from GitHub"}. Your notes stay here.</p><button className="cta" disabled={busy} onClick={load}>{busy?"Loading…":remote.kind==="post"?"Read post":"Read README"}</button></>}
@@ -108,7 +108,7 @@ export function AuditDesk({initial,items,close}:{initial:string;items:Finding[];
         {!!papers.length && !matches.length && !related.length && <p>No matching finding yet. Open the paper to check its sources.</p>}
       </details>
       <h2 className={s.caption}>Private notes</h2>
-      <p>Download your review before leaving. PubBug keeps your notes in this tab.</p>
+      <p>Download your review before leaving. Your notes stay in this tab.</p>
       {note(questions[0] || "What did you reproduce?",0)}
       <details><summary>Consider other explanations</summary>{questions.slice(1).map((q,i)=>note(q,i+1))}</details>
     </>}
