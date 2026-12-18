@@ -6,8 +6,7 @@ import type { Finding } from "./Findings";
 import s from "./AuditDesk.module.css";
 
 import { replays } from "@/lib/domain/blacklight";
-import { calculate } from "@/lib/proof";
-import { type Proof } from "@/lib/proof";
+import { calculate, type Proof } from "@/lib/proof";
 import { checkNumbers } from "@/lib/forensics/numbers";
 import { runStatCheckSummary } from "@/lib/forensics/statcheck";
 import { Replay } from "./Replay";
