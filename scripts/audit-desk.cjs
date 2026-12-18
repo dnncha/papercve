@@ -14,6 +14,7 @@ const base = process.env.PUBBUG_API_URL || "http://127.0.0.1:3973";
       page.on("request",r=>requests.push(r.url()+(r.postData() || "")));
       await page.getByLabel("Post, GitHub").fill("PRIVATE-TEST 3 of 8 (75.0%).\nThe effect persists.");
       await page.getByText("The numbers differ",{exact:true}).waitFor();
+      await page.getByText("37.5%",{exact:true}).waitFor();
       await page.getByLabel("What did you reproduce").fill("PRIVATE-TEST calculation");
       await page.getByText("Next statement",{exact:true}).click();
       await page.getByText("The effect persists.",{exact:true}).waitFor();

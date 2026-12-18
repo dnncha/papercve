@@ -35,24 +35,27 @@ export function PaperDirectory({ following, findings, rows, initial, live }: { f
     setLimit(12);
   }
   const [draft,setDraft] = useState<string | null>(null);
+  const [unsaved,protect] = useState(false);
   function review(value:string) {
+    if (unsaved && draft!==value && !window.confirm("Replace your review? You’ll lose your notes. Cancel to resume and download them.")) return;
     setDraft(value);
     show(true);
     requestAnimationFrame(()=>document.getElementById("audit-input")?.focus());
   }
-  function back(){
+  function back(dirty:boolean){
+    protect(dirty);
     reset();
     show(false);
     requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('input[type="search"]')?.focus());
   }
-  const isReport = publicSource(query) || (!id && (/^https?:\/\//i.test(query) || /[.!?]\s+[A-Z]/.test(query) || query.length>180) && !results.length);
+  const isReport = publicSource(query) || (!id && (/^https?:\/\//i.test(query) || /[.!?]\s+[A-Z]/.test(query) || /\d+\s+(?:of|out of)\s+\d+\s*\(/i.test(query) || query.length>180) && !results.length);
   return (
     <div className={styles.directory}>
       {draft !== null && <div hidden={!audit}><AuditDesk key={draft} initial={draft} items={findings} close={back}/></div>}
       <div hidden={audit}>
       <section className={styles.finder}>
         <h1>Does the science hold up?</h1>
-        <p>Find a study and see what readers have checked.</p>
+        <p>Find a paper and see what readers have checked.</p>
         <form role="search" onSubmit={event => {
           event.preventDefault();
           if (isReport) {review(query);return;}
@@ -71,7 +74,7 @@ export function PaperDirectory({ following, findings, rows, initial, live }: { f
           {!browse && !query && <button type="button" onClick={()=>{reset();setBrowse(true);}}>All papers <ChevronRight size={14}/></button>}
         </div>
       </section>
-      {isReport && <p className={styles.empty}>Choose Review to check this text. PubBug asks before fetching a public link.</p>}
+      {isReport && <p className={styles.empty}>Choose Review to check the claim. You decide whether to open any public link.</p>}
       {!following && !browse && !query.trim() && <section className={styles.feature}>
         <div>
           <a className={styles.kicker} href="/investigations">Investigations <ChevronRight size={14}/></a>
