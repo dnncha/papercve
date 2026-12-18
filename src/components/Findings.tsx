@@ -95,6 +95,6 @@ export function Findings({items, live}: {items: Finding[]; live: boolean}) {
       </details>
     </article>)}
     {visible.length > limit && <button className="run" onClick={() => setLimit(limit + 10)}>Show more findings</button>}
-    <div className={styles.shortcuts}><a href="/cases">Browse all findings</a><a href="/checks">Find a question to investigate</a></div>
+    <div className={styles.shortcuts}><a href="/cases">Browse cases</a><a href="/start">Try a guided check</a><a href="/checks">Find a question to investigate</a></div>
   </section>;
 }
