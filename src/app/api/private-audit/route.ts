@@ -11,7 +11,7 @@ import {
   buildPrivateManuscriptPrompt,
   PRIVATE_MANUSCRIPT_AI_CHAR_LIMIT,
 } from "@/lib/domain/private-audit";
-import { getErrorMessage, parseJsonBody } from "@/lib/guards";
+import { parseJsonBody } from "@/lib/guards";
 import {
   getManagedAiCapabilities,
   runManagedPrivateAudit,
@@ -153,6 +153,7 @@ export async function POST(request: NextRequest) {
       tier,
       focus,
       promptText,
+      manuscriptText,
     });
 
     const settleRes = await store({
@@ -160,6 +161,7 @@ export async function POST(request: NextRequest) {
       runId,
       model: modelSummary,
     }).catch(() => null);
+    if (!settleRes?.ok) throw new Error("Settlement unavailable");
     const settleJson = settleRes
       ? ((await settleRes.json().catch(() => ({}))) as { remaining?: number })
       : {};
@@ -176,18 +178,16 @@ export async function POST(request: NextRequest) {
       },
       { headers: HEADERS },
     );
-  } catch (err) {
-    const reason = getErrorMessage(err, "Managed AI provider error").slice(
-      0,
-      120,
-    );
-    await store({
+  } catch {
+    const refund = await store({
       op: "credit_refund",
       runId,
-      reason,
+      reason: "Private review failed",
     }).catch(() => null);
     return fail(
-      `AI review failed and your ${cost === 1 ? "1 credit was" : `${cost} credits were`} automatically refunded. ${reason}`,
+      refund?.ok
+        ? "Review failed. Your credits were returned."
+        : `Review failed. We could not confirm the refund. Keep this reference: ${runId}`,
       502,
     );
   }
