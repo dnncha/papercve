@@ -1451,8 +1451,8 @@ export function ManuscriptChecker({
                       });
                       setAiAudit(audit);
                       setReply("");
-                    } catch (error) {
-                      setAiError(error instanceof Error ? error.message : "Check the JSON reply.");
+                    } catch (importError) {
+                      setAiError(importError instanceof Error ? importError.message : "Check the JSON reply.");
                     }
                   }}>Check agent reply</button>
                 </>}

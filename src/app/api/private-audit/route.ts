@@ -21,7 +21,7 @@ import { store } from "@/lib/store";
 const SESSION_COOKIE = "pubbug_session";
 const HEADERS = {
   "Cache-Control": "private, no-store",
-  "X-PubBug-Retention": "zero",
+  "X-PubBug-Retention": "receipt-only",
 };
 
 const PrivateAuditRequestSchema = z.object({
@@ -173,7 +173,7 @@ export async function POST(request: NextRequest) {
         creditSource: reserveJson.source || "account",
         creditsCharged: cost,
         remainingBalance: settleJson.remaining ?? reserveJson.remaining ?? 0,
-        retention: "zero",
+        retention: "receipt-only",
         audit,
       },
       { headers: HEADERS },
