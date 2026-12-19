@@ -1356,7 +1356,6 @@ export function ManuscriptChecker({
                       : "Already have an account?"}
                   </button>
                 </div>
-                </>}
               <div className="credit-auth-fields">
                   <label>
                     PubBug handle
