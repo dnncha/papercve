@@ -1,3 +1,4 @@
+import { buildMetadata } from "@/lib/seo";
 import { unifiedCases } from "@/lib/ledger";
 import { community } from "@/lib/store";
 import { caseParticipation } from "@/lib/review-scope";
@@ -6,13 +7,14 @@ import { evidenceRecord } from "@/lib/domain/accountability";
 import { decisions } from "@/lib/domain/decisions";
 import styles from "@/app/investigations/reading.module.css";
 
+export const metadata=buildMetadata({title:"Who checks PubBug?",description:"Read challenges, appeals, conflict disclosures, withdrawals and review decisions.",path:"/accountability"});
 export default async function AccountabilityPage(){
   const data=await community().catch(()=>null);
   const cases=unifiedCases(data);
   const reversed=cases.filter(c=>["overturned","withdrawn"].includes(c.baseStatus));
   const rows=cases.map(c=>({c,e:evidenceRecord(c,data),comments:caseParticipation(c,data).comments}));
   const appeals=rows.flatMap(({c,comments})=>comments.filter(r=>/^Appeal request\s*[—:-]/i.test(r.comment.body)).map(r=>({c,r})));
-  return <main className={styles.page}>
+  return <div className={styles.page}>
     <h1>Who checks PubBug?</h1>
     <p className="page-lead">Start with the cases where a reader disagreed. You can inspect the evidence, offer a different explanation or ask us to withdraw a claim.</p>
     <p><a href="#challenges">Challenges</a> · <a href="#decisions">Decisions</a> · <a href="/outcomes">Corrections</a> · <a href="/campaigns">Independent review sample</a></p>
@@ -45,5 +47,5 @@ export default async function AccountabilityPage(){
       {caseParticipation(c,data).assessments.filter(r=>r.outcome==="Challenge").map(({entry})=><p key={entry.number}><a href={"/records/"+entry.number}>Challenge #{entry.number}</a> · {entry.anonymous || !entry.handle?"Anonymous":"@"+entry.handle}</p>)}
     </article>)}
     <a href="/api/changes">Download current scopes, responses and revision histories</a>
-  </main>;
+  </div>;
 }

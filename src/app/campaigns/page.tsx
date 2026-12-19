@@ -1,12 +1,14 @@
+import { buildMetadata } from "@/lib/seo";
 import runs from "../../../public/scan-coverage.json";
 import { campaigns,score } from "@/lib/domain/campaigns";
 import { STATIC_CASES } from "@/lib/ledger";
 import styles from "@/app/investigations/reading.module.css";
 
+export const metadata=buildMetadata({title:"Audit campaigns",description:"Inspect sample selection, review outcomes, exclusions and historical scan coverage.",path:"/campaigns"});
 export default async function Campaigns({searchParams}:{searchParams:Promise<{q?:string}>}) {
   const query=String((await searchParams).q || "").trim();
   const match=(s:string)=>s.toLowerCase().includes(query.toLowerCase());
-  return <main className={styles.page}>
+  return <div className={styles.page}>
     <h1>Which papers did we check?</h1>
     <p className="page-lead">See how each sample was chosen, including checks that found no problem. A flag is a reason to investigate.</p>
     <form className="actions"><input type="search" name="q" aria-label="Search campaigns" placeholder="Run, paper, DOI or outcome" defaultValue={query}/><button className="run">Search</button><a href="/campaigns">Clear</a></form>
@@ -38,5 +40,5 @@ export default async function Campaigns({searchParams}:{searchParams:Promise<{q?
     <p>December 2026 · Retrospective totals only. Papers can recur across scans. Several flags can concern the same paper. The individual negative results and exclusions are unknown.</p>
     {runs.filter(r=>match(r.name+" "+r.kind)).map(r=><details key={r.name}><summary>{r.name} · {r.papers.toLocaleString("en")} paper scans</summary><p>{r.kind} · {r.checked} items · {r.flags} flags</p><code style={{overflowWrap:"anywhere"}}>{r.sha256}</code></details>)}
     <p><a href="/campaigns.json">Download protocols and results</a> · <a href="/scan-coverage.json">Download historical totals</a> · <a href="/accountability">Review rules</a></p>
-  </main>;
+  </div>;
 }

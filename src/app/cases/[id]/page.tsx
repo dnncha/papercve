@@ -430,7 +430,7 @@ export default async function Page({ params }: Props) {
             {c.publicUpdates?.map((link, index) => <a key={link} href={link}>Public update {index + 1}</a>)}
             <details>
               <summary>Publication history and downloads</summary>
-            <div>Bunsen’s impact assessment — {IMPACT_OUTCOME_LABELS[c.impact.impactOutcome]} {debate?.questions.some(q=>q.subject==="impact" && q.open) && <a href="#discussion">Impact disputed</a>}</div>
+            <div>Bunsen’s impact assessment — {bounds.clinicalInterpretation ? "Clinical implications awaiting specialist review" : IMPACT_OUTCOME_LABELS[c.impact.impactOutcome]} {debate?.questions.some(q=>q.subject==="impact" && q.open) && <a href="#discussion">Impact disputed</a>}</div>
             <div><a href={c.publication.archive} download>Download proof and timestamp receipts</a> · <a href={"/api/v1/cases/" + c.caseId + "/packet"}>Case data</a></div>
             {c.history?.map(rev => <a key={rev} href={"/proof/" + c.caseId + "/" + rev + "/record.json"}>Earlier revision {rev.slice(0,10)}</a>)}
             </details>

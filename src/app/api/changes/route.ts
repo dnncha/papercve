@@ -7,7 +7,7 @@ export async function GET(request:Request) {
   const id=new URL(request.url).searchParams.get("case");
   const data=await community().catch(()=>null);
   const items=unifiedCases(data).filter(c=>!id || c.caseId===id || c.slug===id).map(c=>Object.assign(evidenceRecord(c,data),{
-    caseId:c.caseId,doi:c.doi,status:c.status,version:subscription(c).version,
+    caseId:c.caseId,doi:c.doi,status:c.status,sourceStatus:c.baseStatus,version:subscription(c).version,
     events:c.journalEvents || [],sourceUpdates:c.publicUpdates || [],
     archive:c.history?.map(h=>({revision:h,superseded:h!==c.claimRevisionHash,url:"/proof/"+c.caseId+"/"+h+"/record.json"})) || []
   }));

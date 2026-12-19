@@ -143,7 +143,7 @@ export async function GET(
   const reading = candidate && caseReading(candidate);
   const scope = candidate && scopeOfFinding(candidate);
   let record: CardSpec | undefined = candidate && reading ? {
-    id: STATUS_LABELS[candidate.status],
+    id: candidate.status==="reproduced" ? "Match reported · see human review status" : STATUS_LABELS[candidate.status],
     title: scope?.inactive ? scope.caution : reading.title,
     journal: candidate.journal,
     year: candidate.year

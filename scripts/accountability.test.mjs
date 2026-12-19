@@ -46,3 +46,12 @@ test("unresolved and unreviewed cases are excluded from the error rate",()=>{
   assert.equal(score([{outcome:"unresolved"}]).interval,null);
   assert.deepEqual(score([{outcome:"material error"},{outcome:"excluded"},{outcome:"supported"}]),{n:2,errors:1,interval:"9.5–90.5%"});
 });
+test("medical impact requires a distinct specialist, sources and all assessment fields",()=>{
+  const {specialistSchema}=require("../src/lib/domain/specialist.ts");
+  const c=STATIC_CASES.find(row=>row.impact.domainRisk==="clinical-guideline");
+  assert.equal(evidenceRecord(c,null).clinicalInterpretation,"unassessed");
+  const r={caseId:c.caseId,revision:"original",reviewer:"A",investigator:"B",affiliation:"Public",expertise:"Trials",disclosure:"none",conflictFree:true,statement:"https://example.org/a",comparator:"standard care",endpoints:"mortality",statistics:"counts",corrections:"none found",widerEvidence:"indeterminate",interpretation:"unresolved",date:"2026-12-19"};
+  assert.ok(specialistSchema.safeParse(r).success);
+  assert.ok(!specialistSchema.safeParse({...r,reviewer:"B"}).success);
+  assert.ok(!specialistSchema.safeParse({...r,comparator:""}).success);
+});

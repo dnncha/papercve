@@ -1,4 +1,4 @@
-import { scopeOfFinding } from "./domain/accountability";
+import { scopeOfFinding } from "./domain/scope";
 import { appliesTo, caseParticipation, communityScope } from "./review-scope";
 import { matchPaperCases } from "./domain/paper-id";
 import { resolveModelFamily, type ModelFamily } from "./domain/recompute";
