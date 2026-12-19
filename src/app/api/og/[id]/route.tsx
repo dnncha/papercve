@@ -1,3 +1,4 @@
+import { scopeOfFinding } from "@/lib/domain/accountability";
 import { byline } from "@/lib/community";
 import { records } from "@/lib/challenge";
 import { leads } from "@/lib/checks";
@@ -127,7 +128,7 @@ const staticCards: Record<string, CardSpec> = {
   },
   "page-methodology": {
     id: "Methodology & Calibration",
-    title: "Detector false-positive rates, severity rubric & review standards",
+    title: "Detector false-positive rates, corrections & review standards",
     journal: "PubBug · Open scientific verification",
     year: 2026,
   },
@@ -140,9 +141,10 @@ export async function GET(
   const id = (await ctx.params).id;
   const candidate = staticCards[id] ? undefined : findUnifiedCase(id,await community().catch(()=>null));
   const reading = candidate && caseReading(candidate);
+  const scope = candidate && scopeOfFinding(candidate);
   let record: CardSpec | undefined = candidate && reading ? {
     id: STATUS_LABELS[candidate.status],
-    title: reading.title,
+    title: scope?.inactive ? scope.caution : reading.title,
     journal: candidate.journal,
     year: candidate.year
   } : staticCards[id];
@@ -272,7 +274,7 @@ export async function GET(
           {record.title}
         </div>
         {reading && <div style={{display:"flex",fontSize:reading.lead.length > 220 ? 24 : 26,lineHeight:1.26,color:"#d8e2ff"}}>
-          {reading.lead}
+          {scope?.caution} {scope?.inactive ? "" : scope && scope.limit.length<=175 ? scope.limit : "See the source, limits and current review on PubBug."}
         </div>}
         <div
           style={{

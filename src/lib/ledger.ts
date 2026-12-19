@@ -1,3 +1,4 @@
+import { scopeOfFinding } from "./domain/accountability";
 import { appliesTo, caseParticipation, communityScope } from "./review-scope";
 import { matchPaperCases } from "./domain/paper-id";
 import { resolveModelFamily, type ModelFamily } from "./domain/recompute";
@@ -830,6 +831,7 @@ export { paperMatcher } from "./domain/paper-id";
 export function toInvestigationPacket(c: UnifiedCase) {
   return {
     schema: LEDGER_SCHEMA,
+    scope: scopeOfFinding(c),
     caseId: c.caseId,
     slug: c.slug,
     canonicalUrl: c.canonicalUrl,

@@ -1,3 +1,4 @@
+import decisionLog from "../../../data/decisions.json";
 import { createHash } from "node:crypto"
 import type { UnifiedCase } from "../ledger"
 import type { caseParticipation } from "../review-scope"
@@ -18,7 +19,7 @@ export type Decision = {
   sources: string[]
   disposition: "retained" | "amended" | "withdrawn" | "reopened"
 }
-const decisions: Decision[] = []
+const decisions: Decision[] = decisionLog
 
 export function impactTarget(c: UnifiedCase) {
   return c.impact?.impactNote || c.proofStandard?.impactTest?.counterfactualSummary || ""
