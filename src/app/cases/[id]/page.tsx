@@ -142,6 +142,7 @@ export default async function Page({ params }: Props) {
   const brief = buildFindingBrief(c);
   const reading = caseReading(c);
   const film = filmFor(c);
+  const bounds = scopeOfFinding(c);
 
   const paragraphs = articleBody(reading.articleId, c.claimRevisionHash);
   const note = surveyNotes.find((item) => item.slug === c.slug);
@@ -389,7 +390,7 @@ export default async function Page({ params }: Props) {
             <a href="#verify">Share your review</a>
           </div>
         <Follow item={subscription(c)} items={allCases.filter(x=>x.group===c.group || x.journal===c.journal || x.doi===c.doi).map(subscription)}/>
-        <ShareFinding item={{path:c.canonicalPath,title:reading.title,slug:c.slug}}/>
+        <ShareFinding item={{path:c.canonicalPath,title:bounds.inactive ? bounds.caution : reading.title+" "+bounds.caution,slug:c.slug}}/>
         <Feedback/>
         <div className="case-citation">
           <a className="case-paper-link" href={paperLink(c.doi)}>
@@ -1010,10 +1011,10 @@ export default async function Page({ params }: Props) {
                 doi={c.doi}
                 location={c.location}
                 question={c.question}
-                details={c.summary || c.excerpt || c.steps}
+                details={[bounds.observation,bounds.limit,bounds.caution].join(" ")}
                 url={c.canonicalUrl}
               />
-              <Copy label="Copy reply for X" value={["Can anyone check this against the source?",STATUS_LABELS[c.status]+" · "+c.location.slice(0,80),c.canonicalUrl+"#investigation"].join("\n")} />
+              <Copy label="Copy reply for X" value={[bounds.caution,STATUS_LABELS[c.status]+" · "+c.location.slice(0,80),c.canonicalUrl+"#investigation"].join("\n")} />
               <a href={"/api/og/"+encodeURIComponent(c.slug)+"?v="+encodeURIComponent(c.claimRevisionHash || c.status)} download={c.slug+".png"}>Download evidence card</a>
               <Copy label="Copy link" value={c.canonicalUrl} />
               <WatchButton doi={c.doi} title={c.paperTitle} />

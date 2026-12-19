@@ -18,6 +18,6 @@ export function score(rows:typeof campaigns[number]["results"]) {
   const resolved=rows.filter(r=>["supported","material error","wording only"].includes(r.outcome));
   const n=resolved.length, errors=resolved.filter(r=>r.outcome==="material error").length;
   if (!n) return {n,errors,interval:null};
-  const p=errors/n,z=1.96,mid=p+z*z/(2*n),margin=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n);
-  return {n,errors,interval:[mid-margin,mid+margin].map(v=>Math.max(0,Math.min(100,v*100/(1+z*z/n))).toFixed(1)).join("–")+"%"};
+  const p=errors/n,critical=1.96,mid=p+critical*critical/(2*n),margin=critical*Math.sqrt((p*(1-p)+critical*critical/(4*n))/n);
+  return {n,errors,interval:[mid-margin,mid+margin].map(v=>Math.max(0,Math.min(100,v*100/(1+critical*critical/n))).toFixed(1)).join("–")+"%"};
 }

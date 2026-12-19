@@ -69,14 +69,14 @@ export function Guided({
     }
   }
   useEffect(()=>{
-    function choose(event:Event) {
+    function selectReviewMode(event:Event) {
       const mode=(event as CustomEvent).detail;
       if (mode!=="Reproduce" && mode!=="Challenge") return;
       const choice=mode==="Reproduce"?"Verify":"Challenge";
       set(choice);
     }
-    window.addEventListener("pubbug-review",choose);
-    return ()=>window.removeEventListener("pubbug-review",choose);
+    window.addEventListener("pubbug-review",selectReviewMode);
+    return ()=>window.removeEventListener("pubbug-review",selectReviewMode);
   },[]);
   useEffect(() => {
     const timer = setTimeout(() => {

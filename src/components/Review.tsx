@@ -39,14 +39,14 @@ export function Review({
   const [agent, tool] = useState("");
   const [open, setOpen] = useState(false);
   useEffect(()=>{
-    function choose(event:Event) {
+    function selectReviewMode(event:Event) {
       const mode=(event as CustomEvent).detail;
       if (mode!=="Reproduce" && mode!=="Challenge") return;
       const choice=mode==="Reproduce"?"Verify":"Challenge";
       select(choice);setOpen(true);
     }
-    window.addEventListener("pubbug-review",choose);
-    return ()=>window.removeEventListener("pubbug-review",choose);
+    window.addEventListener("pubbug-review",selectReviewMode);
+    return ()=>window.removeEventListener("pubbug-review",selectReviewMode);
   },[]);
   useEffect(() => {
     if (!autoOpen) return;

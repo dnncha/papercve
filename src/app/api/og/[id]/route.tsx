@@ -211,7 +211,7 @@ export async function GET(
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "64px 72px",
+          padding: "42px 64px",
           width: "100%",
           height: "100%",
           background: "#0b0d12",
@@ -258,7 +258,7 @@ export async function GET(
               borderRadius: 999,
             }}
           >
-            {reading ? "Original record · " + record.id : record.id}
+            {reading ? "Review status · " + record.id : record.id}
           </div>
         </div>
         <div
@@ -273,9 +273,10 @@ export async function GET(
         >
           {record.title}
         </div>
-        {reading && <div style={{display:"flex",fontSize:reading.lead.length > 220 ? 24 : 26,lineHeight:1.26,color:"#d8e2ff"}}>
-          {scope?.caution} {scope?.inactive ? "" : scope && scope.limit.length<=175 ? scope.limit : "See the source, limits and current review on PubBug."}
+        {reading && !scope?.inactive && <div style={{display:"flex",fontSize:reading.lead.length > 220 ? 21 : 24,lineHeight:1.26,color:"#d8e2ff"}}>
+          {reading.lead}
         </div>}
+        {scope && <div style={{display:"flex",fontSize:22,color:"#ffda94"}}>{scope.caution}</div>}
         <div
           style={{
             display: "flex",

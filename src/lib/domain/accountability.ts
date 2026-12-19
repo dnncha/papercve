@@ -8,7 +8,7 @@ import { discussion } from "./disputes";
 export function scopeOfFinding(c:UnifiedCase) {
   const reading = caseReading(c);
   const inactive = ["withdrawn","overturned"].includes(c.baseStatus);
-  const medical = ["clinical-guideline","drug-or-diagnostics","public-health-policy"].includes(c.triage?.downstreamImpact.domainRisk || "") ||
+  const medical = ["clinical-guideline","drug-or-diagnostics","public-health-policy"].includes(c.impact.domainRisk) ||
     /\b(vaccin\w*|patients?|mortality|clinical|treatment|cancer|diagnos\w*|therap\w*|medication|covid|randomi[sz]ed|nutrition|safety)\b/i.test([c.paperTitle,c.summary,reading.lead].join(" "));
   const caution = inactive ? "PubBug no longer stands behind this finding." :
     medical ? "This check alone cannot establish safety, effectiveness or a change in care." :
