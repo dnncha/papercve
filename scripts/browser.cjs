@@ -10,6 +10,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width, height: 860 } });
       const errors = [];
       page.setDefaultTimeout(12000);
+      page.setDefaultNavigationTimeout(45000);
       page.on("response", async (r) => {
         if (r.url().endsWith("/api/account") && r.status() >= 400)
           console.log("Account response", r.status(), (await r.json()).error);
@@ -127,18 +128,26 @@ async function main() {
         });
         await consensus.publish(reply.number);
         await peer.close();
-        await page.reload({waitUntil:"networkidle"});
+        async function reloadBallot() {
+          await Promise.all([
+            page.waitForResponse(response => response.url().endsWith("/api/account") &&
+              response.request().method() === "POST" && response.request().postDataJSON().op === "ballot" && response.ok()),
+            page.reload({waitUntil:"domcontentloaded"}),
+          ]);
+        }
+        await reloadBallot();
         const comment = page.locator("#comment-"+reply.number);
         await comment.getByRole("button",{name:"Downvote"}).click();
         await comment.getByText("-1",{exact:true}).waitFor();
-        await page.reload({waitUntil:"networkidle"});
+        await reloadBallot();
         await comment.locator('[aria-label="Downvote"][aria-pressed="true"]').waitFor();
         await comment.getByText(/Independent reply/).waitFor();
         await comment.getByRole("button",{name:"Upvote"}).click();
         await comment.getByText("1",{exact:true}).waitFor();
         await comment.getByRole("button",{name:"Upvote"}).click();
         await comment.getByText("0",{exact:true}).waitFor();
-        await page.goto(base + "/challenge", { waitUntil: "networkidle" });
+        await page.goto(base + "/challenge", { waitUntil: "domcontentloaded" });
+        await page.waitForURL(base + "/start", { waitUntil: "domcontentloaded" });
         await page.getByText("1 new update on your work or watched papers").click();
         await page
           .getByText("@" + peerHandle + " replied to your comment")
