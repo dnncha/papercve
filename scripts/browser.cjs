@@ -127,11 +127,18 @@ async function main() {
         });
         await consensus.publish(reply.number);
         await peer.close();
-        await page.reload({waitUntil:"networkidle"});
+        async function reloadBallot() {
+          await Promise.all([
+            page.waitForResponse(response => response.url().endsWith("/api/account") &&
+              response.request().method() === "POST" && response.request().postDataJSON().op === "ballot" && response.ok()),
+            page.reload({waitUntil:"domcontentloaded"}),
+          ]);
+        }
+        await reloadBallot();
         const comment = page.locator("#comment-"+reply.number);
         await comment.getByRole("button",{name:"Downvote"}).click();
         await comment.getByText("-1",{exact:true}).waitFor();
-        await page.reload({waitUntil:"networkidle"});
+        await reloadBallot();
         await comment.locator('[aria-label="Downvote"][aria-pressed="true"]').waitFor();
         await comment.getByText(/Independent reply/).waitFor();
         await comment.getByRole("button",{name:"Upvote"}).click();
