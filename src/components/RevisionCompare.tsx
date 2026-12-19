@@ -20,6 +20,7 @@ export function RevisionCompare({
       .then((res) => res.json())
       .then((data) => {
         if (!controller.signal.aborted && data.changed) update(data.message);
+        return data;
       })
       .catch(() => {});
     return () => controller.abort();

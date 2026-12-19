@@ -46,8 +46,8 @@ export function applyDecisions(c: UnifiedCase, log = decisions): UnifiedCase {
     (r) => r.caseId === c.caseId && r.revision === (c.claimRevisionHash || "original"),
   );
   const observation = relevant.findLast((r) => r.subject === "observation" && r.target === c.question);
-  const targets = [c.impact.impactNote, c.proofStandard?.impactTest.counterfactualSummary];
-  const impact = relevant.findLast((r) => r.subject === "impact" && targets.includes(r.target));
+  const targets = new Set([c.impact.impactNote, c.proofStandard?.impactTest.counterfactualSummary]);
+  const impact = relevant.findLast((r) => r.subject === "impact" && targets.has(r.target));
   const withdrawn = observation?.disposition === "withdrawn";
   const limited = impact?.disposition === "withdrawn";
   if (!withdrawn && !limited) return c;

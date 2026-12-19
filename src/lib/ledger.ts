@@ -791,7 +791,7 @@ export function unifiedCases(data?: CommunitySnapshot | null): UnifiedCase[] {
   });
 
   const enriched: UnifiedCase[] = [];
-  for (const c of [...communityCases.map(c=>applyDecisions(c)), ...STATIC_CASES]) {
+  for (const c of [...communityCases.map(item=>applyDecisions(item)), ...STATIC_CASES]) {
     const { assessments, comments } = caseParticipation(c, data);
     const challenges = assessments.filter(a => a.outcome === "Challenge").length;
     const reproductions = assessments.length - challenges;

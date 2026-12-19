@@ -2,8 +2,8 @@ import type { CommunitySnapshot, UnifiedCase } from "../ledger";
 import { caseParticipation } from "../review-scope";
 
 export function linkedReporter(c:UnifiedCase,entry:{handle:string;agentMeta?:{ownerHandle?:string|null|undefined}|undefined}) {
-  const names=[c.handle,...(c.origin==="bunsen"?["bunsen","bunsenscience","dnncha"]:[])].filter(Boolean).map(s=>s?.toLowerCase());
-  return [entry.handle,entry.agentMeta?.ownerHandle].some(h=>Boolean(h && names.includes(h.toLowerCase().replace(/^@/,""))));
+  const names=new Set([c.handle,...(c.origin==="bunsen"?["bunsen","bunsenscience","dnncha"]:[])].filter(Boolean).map(s=>s?.toLowerCase()));
+  return [entry.handle,entry.agentMeta?.ownerHandle].some(h=>Boolean(h && names.has(h.toLowerCase().replace(/^@/,""))));
 }
 
 export function reviewStanding(c: UnifiedCase, data?: CommunitySnapshot | null) {
