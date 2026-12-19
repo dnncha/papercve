@@ -10,6 +10,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width, height: 860 } });
       const errors = [];
       page.setDefaultTimeout(12000);
+      page.setDefaultNavigationTimeout(45000);
       page.on("response", async (r) => {
         if (r.url().endsWith("/api/account") && r.status() >= 400)
           console.log("Account response", r.status(), (await r.json()).error);
@@ -145,7 +146,8 @@ async function main() {
         await comment.getByText("1",{exact:true}).waitFor();
         await comment.getByRole("button",{name:"Upvote"}).click();
         await comment.getByText("0",{exact:true}).waitFor();
-        await page.goto(base + "/challenge", { waitUntil: "networkidle" });
+        await page.goto(base + "/challenge", { waitUntil: "domcontentloaded" });
+        await page.waitForURL(base + "/start", { waitUntil: "domcontentloaded" });
         await page.getByText("1 new update on your work or watched papers").click();
         await page
           .getByText("@" + peerHandle + " replied to your comment")
