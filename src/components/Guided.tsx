@@ -37,16 +37,6 @@ export function Guided({
   initialReasoning?: string | undefined;
 }) {
   const router = useRouter();
-  useEffect(()=>{
-    function choose(event:Event) {
-      const mode=(event as CustomEvent).detail;
-      if (mode!=="Reproduce" && mode!=="Challenge") return;
-      const choice=mode==="Reproduce"?"Verify":"Challenge";
-      set(choice);
-    }
-    window.addEventListener("pubbug-review",choose);
-    return ()=>window.removeEventListener("pubbug-review",choose);
-  },[]);
   const [impact, choose] = useState<Stance>();
   const [outcome, set] = useState<CommentData["outcome"]>();
   const [excerpt, quote] = useState(""),
@@ -78,6 +68,16 @@ export function Guided({
       status("unavailable");
     }
   }
+  useEffect(()=>{
+    function choose(event:Event) {
+      const mode=(event as CustomEvent).detail;
+      if (mode!=="Reproduce" && mode!=="Challenge") return;
+      const choice=mode==="Reproduce"?"Verify":"Challenge";
+      set(choice);
+    }
+    window.addEventListener("pubbug-review",choose);
+    return ()=>window.removeEventListener("pubbug-review",choose);
+  },[]);
   useEffect(() => {
     const timer = setTimeout(() => {
       try {

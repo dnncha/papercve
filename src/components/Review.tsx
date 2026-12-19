@@ -31,6 +31,13 @@ export function Review({
   published?: ReturnType<typeof publicData>["reviews"] | undefined;
 }) {
   const router = useRouter();
+  const [impact, choose] = useState<Stance>();
+  const storageKey = "pubbug_review_" + id + (scope?.claimRevisionHash ? ":" + scope.claimRevisionHash : "");
+  const [action, select] = useState<"Verify" | "Challenge">("Verify");
+  const [independentCalculation, set] = useState("");
+  const [evidence, note] = useState("");
+  const [agent, tool] = useState("");
+  const [open, setOpen] = useState(false);
   useEffect(()=>{
     function choose(event:Event) {
       const mode=(event as CustomEvent).detail;
@@ -41,13 +48,6 @@ export function Review({
     window.addEventListener("pubbug-review",choose);
     return ()=>window.removeEventListener("pubbug-review",choose);
   },[]);
-  const [impact, choose] = useState<Stance>();
-  const storageKey = "pubbug_review_" + id + (scope?.claimRevisionHash ? ":" + scope.claimRevisionHash : "");
-  const [action, select] = useState<"Verify" | "Challenge">("Verify");
-  const [independentCalculation, set] = useState("");
-  const [evidence, note] = useState("");
-  const [agent, tool] = useState("");
-  const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!autoOpen) return;
     function reveal() {

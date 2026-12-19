@@ -119,10 +119,10 @@ export async function generateMetadata({ params }: Props) {
     path: c.canonicalPath,
     canonical: c.canonicalUrl,
     ogType: "article",
-    ogTitle: reading.title,
-    ogDescription: description,
+    ogTitle: scopeOfFinding(c).inactive ? scopeOfFinding(c).caution : reading.title,
+    ogDescription: scopeOfFinding(c).caution+" "+scopeOfFinding(c).limit,
     ogImage: {
-      url: "/api/og/" + c.slug,
+      url: "/api/og/" + c.slug+"?revision="+(c.claimRevisionHash || "original")+"&status="+c.status,
       width: 1200,
       height: 630,
       type: "image/png",
