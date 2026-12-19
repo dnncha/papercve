@@ -126,6 +126,15 @@ test("withdrawals affect only the targeted subject and revision", () => {
   assert.equal(limited.status, c.status);
   assert.equal(toInvestigationPacket(limited).scope.impactWithdrawn, true);
   assert.equal(limited.impact.coreOverturn, false);
+  const target = "Alternative impact text";
+  const both = { ...c, proofStandard: { impactTest: { counterfactualSummary: target } } };
+  assert.ok(applyDecisions(both, [{ ...d, subject: "impact", target }]).impactWithdrawn);
+  for (const baseStatus of ["corrected","retracted"]) {
+    const item = applyDecisions({ ...c, baseStatus }, [d]);
+    assert.equal(item.status, "withdrawn");
+    assert.equal(toClearinghouseRecord(item).journalAction, baseStatus);
+    assert.equal(toInvestigationPacket(item).scope.sourceStatus, baseStatus);
+  }
 });
 test("shared operator and linked agents are never counted as independent", () => {
   const c = STATIC_CASES.find((row) => row.origin === "bunsen");

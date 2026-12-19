@@ -425,7 +425,7 @@ export default async function Page({ params }: Props) {
           <section id="case-record" className="card publication-record" aria-label="Finding record">
             <div>Reported by <a href="/@bunsen">Bunsen</a> · <time>{c.publishedAt}</time> · {c.caseId}</div>
             <div>{debate ? <a href="#discussion">{debate.reports.length} {debate.reports.length === 1 ? "report" : "reports"}{debate.label && " · " + debate.label}</a> : "Community review unavailable"}</div>
-            <div>Journal action — {c.status === "corrected" ? "Correction" : c.status === "retracted" ? "Retraction" : "None recorded"}</div>
+            <div>Journal action — {bounds.sourceStatus === "corrected" ? "Correction" : bounds.sourceStatus === "retracted" ? "Retraction" : "None recorded"}</div>
             {!!c.correspondence?.eventCount && <div>Correspondence with {c.correspondence.office || "the journal"} · {c.correspondence.status.replaceAll("-", " ")} · {c.correspondence.lastEventDate}</div>}
             {c.publicUpdates?.map((link, index) => <a key={link} href={link}>Public update {index + 1}</a>)}
             <details>

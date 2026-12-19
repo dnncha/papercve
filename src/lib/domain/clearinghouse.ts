@@ -184,8 +184,8 @@ export type ClearinghouseRecord = {
 };
 
 export function journalActionHintFor(c: UnifiedCase, triage: TriageAssessment): JournalActionHint {
-  if (c.status === "retracted") return "retracted";
-  if (c.status === "corrected") return "corrected";
+  if ((c.sourceStatus ?? c.status) === "retracted") return "retracted";
+  if ((c.sourceStatus ?? c.status) === "corrected") return "corrected";
   if (c.status === "disputed") return "disputed-under-review";
   if (triage.priorityTier === "P0" || triage.structuralSeverity === "synthetic-artifact") {
     return "expression-of-concern-review";
@@ -195,6 +195,7 @@ export function journalActionHintFor(c: UnifiedCase, triage: TriageAssessment): 
 }
 
 export function toClearinghouseRecord(c: UnifiedCase): ClearinghouseRecord {
+  const sourceStatus = c.sourceStatus ?? c.baseStatus;
   const triage = c.triage || fallbackTriage(c);
   const proofStandard = c.proofStandard || fallbackProofStandard(c);
   return {
@@ -209,7 +210,7 @@ export function toClearinghouseRecord(c: UnifiedCase): ClearinghouseRecord {
     publication: c.publication || null,
     publishedAt: c.publishedAt || null,
     history: c.history || [],
-    journalAction: c.status === "corrected" || c.status === "retracted" ? c.status : null,
+    journalAction: sourceStatus === "corrected" || sourceStatus === "retracted" ? sourceStatus : null,
     packetUrl: `https://pubbug.org/api/v1/cases/${encodeURIComponent(c.caseId)}/packet`,
     origin: c.origin,
     doi: c.doi,
